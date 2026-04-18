@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply text-white antialiased;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: #f0fdfa;
+  background-image:
+    radial-gradient(at 0% 0%, hsla(199, 89%, 88%, 1) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(170, 90%, 90%, 1) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, hsla(188, 91%, 91%, 1) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, hsla(202, 95%, 89%, 1) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+input,
+select {
+  @apply w-full rounded-lg border border-white/30 bg-white/25 px-3 py-2 text-sm text-white outline-none backdrop-blur-md transition placeholder:text-white/70 focus:border-cyan-500 focus:bg-white/40;
+}
+
+label {
+  @apply mb-1 block text-sm font-semibold text-white;
+}
