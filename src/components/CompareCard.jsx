@@ -5,24 +5,33 @@ function MoneyRow({ icon: Icon, label, value, highlight, isHero = false }) {
   return (
     <div
       className={clsx(
-        "flex items-center justify-between rounded-xl border px-3 py-2 backdrop-blur-xl",
+        "result-enter flex items-center justify-between rounded-2xl border px-4 py-3 transition-all duration-200",
         isHero
-          ? "animate-pulse border-cyan-200/70 bg-gradient-to-r from-cyan-300/40 via-sky-300/35 to-blue-300/40 shadow-[0_0_28px_rgba(56,189,248,0.45)]"
+          ? "border-amber-300 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 text-amber-950 shadow-[0_10px_30px_rgba(245,158,11,0.28)]"
           : highlight
-            ? "border-emerald-300/70 bg-emerald-300/25"
-            : "border-white/15 bg-slate-900/55"
+            ? "border-emerald-300 bg-emerald-50 text-emerald-950 shadow-[0_8px_24px_rgba(16,185,129,0.18)]"
+            : "border-transparent bg-[#f3f4f6] text-[#1f2937]"
       )}
     >
-      <div className="flex items-center gap-2 text-slate-100">
+      <div className="flex items-center gap-2">
         <Icon size={16} />
-        <span className={clsx("text-sm", isHero && "font-semibold text-cyan-50")}>
-          {label}
-        </span>
+        <span className={clsx("text-sm", isHero && "font-medium text-amber-800")}>{label}</span>
+        {highlight && !isHero ? (
+          <span className="rounded-full bg-emerald-600/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+            更优
+          </span>
+        ) : null}
+        {isHero ? (
+          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+            核心指标
+          </span>
+        ) : null}
       </div>
       <span
         className={clsx(
-          "font-semibold text-white",
-          isHero && "text-3xl font-extrabold tracking-wide text-cyan-50 drop-shadow-[0_0_20px_rgba(34,211,238,0.9)]"
+          "font-semibold",
+          highlight && !isHero && "text-emerald-800",
+          isHero && "text-3xl font-bold tracking-tight text-amber-900"
         )}
       >
         {Number(value || 0).toLocaleString("zh-CN", {
@@ -35,8 +44,8 @@ function MoneyRow({ icon: Icon, label, value, highlight, isHero = false }) {
 
 export default function CompareCard({ title, result, highlights }) {
   return (
-    <div className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/70 p-4 backdrop-blur-xl">
-      <h3 className="font-semibold text-white">{title}</h3>
+    <div className="space-y-3 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition-shadow duration-300 hover:shadow-lg">
+      <h3 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">{title}</h3>
       <MoneyRow
         icon={Coins}
         label="到手月薪 (元)"

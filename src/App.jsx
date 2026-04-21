@@ -27,14 +27,23 @@ function getSafeNumber(value, fallback = 0) {
   return Math.max(parsed, 0);
 }
 
+function Field({ label, children, hint }) {
+  return (
+    <div className="space-y-2">
+      <label className="text-sm font-medium text-[#3f3f46]">{label}</label>
+      {children}
+      {hint ? <p className="text-xs text-[#6b7280]">{hint}</p> : null}
+    </div>
+  );
+}
+
 function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
   const districtOptions = regionData[profile.province] || [];
 
   return (
-    <div className="space-y-3 rounded-2xl border border-white/20 bg-slate-900/55 p-4 backdrop-blur-xl">
-      <h2 className="font-semibold text-white">{profile.label}</h2>
-      <div>
-        <label>月薪（税前）</label>
+    <div className="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition-shadow duration-300 hover:shadow-lg">
+      <h2 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">{profile.label}</h2>
+      <Field label="月薪（税前）">
         <input
           type="number"
           min="0"
@@ -43,9 +52,8 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
             onChange("monthlySalary", getSafeNumber(e.target.value, profile.monthlySalary))
           }
         />
-      </div>
-      <div>
-        <label>年终奖</label>
+      </Field>
+      <Field label="年终奖">
         <input
           type="number"
           min="0"
@@ -54,9 +62,8 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
             onChange("annualBonus", getSafeNumber(e.target.value, profile.annualBonus))
           }
         />
-      </div>
-      <div>
-        <label>五险一金比例（0 - 1）</label>
+      </Field>
+      <Field label="五险一金比例（0 - 1）">
         <input
           type="number"
           min="0"
@@ -69,10 +76,9 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
             )
           }
         />
-      </div>
+      </Field>
       <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label>省 / 直辖市</label>
+        <Field label="省 / 直辖市">
           <select
             value={profile.province}
             onChange={(e) => {
@@ -87,9 +93,8 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
               </option>
             ))}
           </select>
-        </div>
-        <div>
-          <label>市 / 区</label>
+        </Field>
+        <Field label="市 / 区">
           <select
             value={profile.district}
             onChange={(e) => onChange("district", e.target.value)}
@@ -100,13 +105,13 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
               </option>
             ))}
           </select>
-        </div>
+        </Field>
       </div>
 
       <button
         onClick={onFetchRent}
         className={twMerge(
-          "inline-flex items-center gap-2 rounded-lg border border-cyan-200/70 bg-cyan-400/20 px-3 py-2 text-sm text-white transition hover:bg-cyan-400/35",
+          "inline-flex w-fit items-center gap-2 rounded-full bg-[#1a1a1a] px-4 py-2.5 text-sm font-medium text-white transition duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-md active:translate-y-0",
           loading && "cursor-not-allowed opacity-70"
         )}
         disabled={loading}
@@ -114,8 +119,7 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
         <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
         估算月房租
       </button>
-      <div>
-        <label>月房租（可手动覆盖）</label>
+      <Field label="月房租（可手动覆盖）" hint={rentHint}>
         <input
           type="number"
           min="0"
@@ -124,10 +128,8 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
             onChange("monthlyRent", getSafeNumber(e.target.value, profile.monthlyRent))
           }
         />
-        {rentHint ? <p className="mt-1 text-xs text-slate-700">{rentHint}</p> : null}
-      </div>
-      <div>
-        <label>生活成本（月）</label>
+      </Field>
+      <Field label="生活成本（月）">
         <input
           type="number"
           min="0"
@@ -139,10 +141,9 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
             )
           }
         />
-      </div>
+      </Field>
       <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label>平均日工作时长</label>
+        <Field label="平均日工作时长">
           <input
             type="number"
             min="0"
@@ -151,9 +152,8 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
               onChange("hoursPerDay", getSafeNumber(e.target.value, profile.hoursPerDay))
             }
           />
-        </div>
-        <div>
-          <label>每月工作天数</label>
+        </Field>
+        <Field label="每月工作天数">
           <input
             type="number"
             min="0"
@@ -162,7 +162,7 @@ function InputBlock({ profile, onChange, onFetchRent, loading, rentHint }) {
               onChange("daysPerMonth", getSafeNumber(e.target.value, profile.daysPerMonth))
             }
           />
-        </div>
+        </Field>
       </div>
     </div>
   );
@@ -281,52 +281,66 @@ export default function App() {
   };
 
   return (
-    <main className="min-h-screen px-4 py-8 text-white">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <header className="space-y-2">
-          <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Calculator className="text-cyan-600" />
-            薪资/生活质量计算器
-          </h1>
-          <p className="text-sm text-slate-700">
-            双列对比税后收入、去房租净值和终极时薪（深色模式友好）。
+    <main className="min-h-screen bg-[#f8f9fa] px-4 py-8 text-[#1a1a1a] md:px-6 md:py-10">
+      <div className="mx-auto max-w-7xl space-y-8">
+        <header className="sticky top-4 z-10 rounded-3xl border border-white/70 bg-white/75 px-5 py-4 shadow-sm backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight md:text-3xl">
+              <Calculator className="text-[#1a1a1a]" />
+              薪资/生活质量计算器
+            </h1>
+            <span className="rounded-full bg-[#1a1a1a]/5 px-3 py-1 text-xs font-medium text-[#4b5563]">
+              Vibe Edition
+            </span>
+          </div>
+          <p className="mt-2 text-sm text-[#6b7280]">
+            双列对比税后收入、去房租净值与终极时薪，聚焦真实生活质量。
           </p>
         </header>
 
-        <section className="rounded-2xl border border-white/20 bg-slate-900/55 p-4 backdrop-blur-xl">
-          <label>DeepSeek API Key（全局）</label>
-          <input
-            type="password"
-            placeholder="sk-..."
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-          />
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-white">
-            <span>个税计算模式：</span>
-            <label className="mb-0 flex items-center gap-2">
+        <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+          <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr] lg:items-end">
+            <Field label="DeepSeek API Key（全局）">
               <input
-                type="radio"
-                name="tax-mode"
-                className="h-4 w-4"
-                checked={taxMode === "simple"}
-                onChange={() => setTaxMode("simple")}
+                type="password"
+                placeholder="sk-..."
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
               />
-              简化（月度）
-            </label>
-            <label className="mb-0 flex items-center gap-2">
-              <input
-                type="radio"
-                name="tax-mode"
-                className="h-4 w-4"
-                checked={taxMode === "annual-cumulative"}
-                onChange={() => setTaxMode("annual-cumulative")}
-              />
-              精确（年度累计）
-            </label>
+            </Field>
+            <div className="space-y-2">
+              <span className="text-sm font-medium text-[#3f3f46]">个税计算模式</span>
+              <div className="inline-flex rounded-full bg-[#f3f4f6] p-1">
+                <button
+                  type="button"
+                  className={twMerge(
+                    "rounded-full px-4 py-2 text-sm font-medium transition",
+                    taxMode === "simple"
+                      ? "bg-[#1a1a1a] text-white shadow-sm"
+                      : "text-[#6b7280] hover:text-[#1a1a1a]"
+                  )}
+                  onClick={() => setTaxMode("simple")}
+                >
+                  简化（月度）
+                </button>
+                <button
+                  type="button"
+                  className={twMerge(
+                    "rounded-full px-4 py-2 text-sm font-medium transition",
+                    taxMode === "annual-cumulative"
+                      ? "bg-[#1a1a1a] text-white shadow-sm"
+                      : "text-[#6b7280] hover:text-[#1a1a1a]"
+                  )}
+                  onClick={() => setTaxMode("annual-cumulative")}
+                >
+                  精确（年度累计）
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-2">
+        <section className="grid gap-5 lg:grid-cols-2">
           <InputBlock
             profile={leftProfile}
             loading={loadingSide === "left"}
@@ -343,7 +357,7 @@ export default function App() {
           />
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-2">
+        <section className="grid gap-5 lg:grid-cols-2">
           <CompareCard
             title="工作 A 结果"
             result={leftResult}
